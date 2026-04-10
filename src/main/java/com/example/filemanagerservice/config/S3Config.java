@@ -1,5 +1,6 @@
 package com.example.filemanagerservice.config;
 
+import com.amazonaws.ClientConfiguration;
 import com.amazonaws.auth.AWSStaticCredentialsProvider;
 import com.amazonaws.auth.BasicAWSCredentials;
 import com.amazonaws.client.builder.AwsClientBuilder;
@@ -27,12 +28,16 @@ public class S3Config {
     @Bean
     public AmazonS3 s3Client() {
         BasicAWSCredentials credentials = new BasicAWSCredentials(accessKey, secretKey);
-        
+
+        ClientConfiguration clientConfig = new ClientConfiguration();
+
         return AmazonS3ClientBuilder
                 .standard()
+                .withClientConfiguration(clientConfig)
                 .withEndpointConfiguration(
                     new AwsClientBuilder.EndpointConfiguration(endpoint, region))
                 .withCredentials(new AWSStaticCredentialsProvider(credentials))
+                .withPathStyleAccessEnabled(true)   // required for DigitalOcean Spaces
                 .build();
     }
 }
